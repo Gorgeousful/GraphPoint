@@ -220,7 +220,7 @@
             <img src="static/images/framework.png" alt="GraphPoint framework diagram showing semantic parsing, localization and tracking, local/global entity graph encoding, flow-matching trajectory prediction, and subtask progress head">
           </a>
           <figcaption class="figure-caption">
-            <strong>GraphPoint Architecture.</strong> External parsing and grounding build role-structured 3D point graphs; a shared policy predicts future actor keypoints and subtask progress. On a single RTX 5090 GPU, policy inference reaches 50 Hz, and the full closed-loop system reaches 10 Hz (with SAM 3).
+            <strong>GraphPoint Architecture.</strong> External parsing and grounding build role-structured 3D point graphs; a shared policy predicts future actor keypoints and subtask progress. On a single RTX 5090 GPU, the ~150M-parameter policy trains in ~4 h (30k steps) and runs at 50 Hz with ~1 GB inference VRAM, while the full closed-loop system reaches 10 Hz (with SAM 3).
           </figcaption>
         </figure>
 
