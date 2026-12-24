@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GraphPoint: A Generalizable Representation for Robot Manipulation</title>
+  <meta name="description" content="GraphPoint is a semantic graph representation over Actor, Patient, and Target point clouds conditioned on action types and modifiers for generalizable robot manipulation.">
+  <meta property="og:title" content="GraphPoint: A Generalizable Representation for Robot Manipulation">
+  <meta property="og:description" content="Semantic entity graphs over Actor, Patient, and Target point clouds unifying observation and motion prediction in a shared 3D space.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css?v=8">
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-triad" aria-hidden="true">
+          <span class="dot-a"></span>
+          <span class="dot-p"></span>
+          <span class="dot-t"></span>
+        </span>
+        <span>GraphPoint</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#insight">Key Insight</a>
+        <a href="#method">Method</a>
+        <a href="#comani">CoMani</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#results">Results</a>
+        <a href="#limitations">Limitations</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="top" class="hero">
+      <div class="hero-point-backdrop" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-header">
+          <h1 class="hero-title">
+            <span class="hero-title-main">
+              <span class="brand-triad hero-triad" aria-hidden="true">
+                <span class="dot-a"></span>
+                <span class="dot-p"></span>
+                <span class="dot-t"></span>
+              </span>
+              <span>GraphPoint</span>
+            </span>
+            <span class="hero-title-sub">A Generalizable Representation for Robot Manipulation</span>
+          </h1>
+          <div class="hero-authors">
+            <span>Kang Luo</span>
+            <span>Zifu Wang</span>
+            <span>Hesheng Wang<sup>&dagger;</sup></span>
+          </div>
+          <div class="hero-affiliation">
+            IRMV Lab, Department of Automation, Shanghai Jiao Tong University
+          </div>
+          <div class="hero-note">
+            <sup>&dagger;</sup>Corresponding author: wanghesheng@sjtu.edu.cn
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn" href="https://arxiv.org/abs/2609.18358v2" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 19L19 5" stroke="#b31b1b"/>
+                <path d="M6.5 6.5l11 11"/>
+                <path d="M9 5h10v10" opacity="0.5"/>
+              </svg>
+              <span>Paper</span>
+              <span class="btn-soon">Old Ver.</span>
+            </a>
+            <a class="btn btn-primary" href="https://github.com/Gorgeousful/GraphPoint" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.65 3.01 8.59 7.18 9.98.53.1.72-.23.72-.51v-1.8c-2.92.63-3.54-1.41-3.54-1.41-.48-1.21-1.17-1.53-1.17-1.53-.96-.65.07-.64.07-.64 1.06.07 1.62 1.09 1.62 1.09.94 1.61 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.33-.26-4.78-1.17-4.78-5.19 0-1.15.41-2.08 1.08-2.82-.11-.27-.47-1.33.1-2.78 0 0 .88-.28 2.89 1.08a10.05 10.05 0 0 1 5.26 0c2.01-1.36 2.89-1.08 2.89-1.08.57 1.45.21 2.51.1 2.78.67.74 1.08 1.67 1.08 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.72.97.72 1.96v2.9c0 .28.19.62.73.51C19.49 20.59 22.5 16.65 22.5 12c0-5.8-4.7-10.5-10.5-10.5z"/>
+              </svg>
+              <span>Code</span>
+              <span class="btn-soon">Soon</span>
+            </a>
+            <a class="btn btn-muted" href="#results" title="Model weights coming soon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" fill="#ffd21e" stroke="#b45309" stroke-width="1.3"/>
+                <circle cx="9" cy="10" r="1.2" fill="#1e293b"/>
+                <circle cx="15" cy="10" r="1.2" fill="#1e293b"/>
+                <path d="M8.5 14c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="6.2" cy="12.5" r="1.1" fill="#f97316" opacity="0.65"/>
+                <circle cx="17.8" cy="12.5" r="1.1" fill="#f97316" opacity="0.65"/>
+              </svg>
+              <span>Model</span>
+              <span class="btn-soon">Soon</span>
+            </a>
+          </div>
+          <p class="hero-note hero-update-note">This project is actively being updated.</p>
+        </div>
+
+        <div class="hero-cover-stage">
+          <img src="static/images/hero_cover.jpg" alt="GraphPoint semantic entity graph over a tabletop manipulation scene showing Actor gripper keypoints, Patient bowl point cloud, Target stove point cloud, and predicted 3D point trajectory">
+        </div>
+
+        <div class="hero-reel" id="hero-reel">
+          <div class="hero-reel-track" id="hero-reel-track" role="region" aria-label="Featured robot manipulation highlights" tabindex="0">
+            <figure class="reel-item" style="--ar: 16 / 9;">
+              <div class="reel-media">
+                <video src="static/videos/long_mix_weigh_dry.mp4" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>12-Step Cross-Task Chaining</strong> &mdash; Zero-shot mix, weigh &amp; drawer storage</figcaption>
+            </figure>
+            <figure class="reel-item" style="--ar: 16 / 9;">
+              <div class="reel-media">
+                <video src="static/videos/long_sort.mp4" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>20-Step Weigh, Sort &amp; Stack</strong> &mdash; Zero-shot scale sorting &amp; 3-block stacking</figcaption>
+            </figure>
+            <figure class="reel-item" style="--ar: 960 / 270;">
+              <div class="reel-media">
+                <video src="static/videos/occ_dual_scale.mp4" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>Dual-View Occlusion</strong> &mdash; Overhead view compensation</figcaption>
+            </figure>
+            <figure class="reel-item" style="--ar: 640 / 416;">
+              <div class="reel-media">
+                <video src="static/videos/human_ego.mp4?v=13" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>Egocentric Human Transfer</strong> &mdash; One-shot 6-keypoint hand graph</figcaption>
+            </figure>
+            <figure class="reel-item" style="--ar: 3 / 1;">
+              <div class="reel-media">
+                <video src="static/videos/reel_embodiment_3way.mp4" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>Cross-Embodiment Transfer</strong> &mdash; Franka &rarr; Sawyer &amp; UR5e zero-shot</figcaption>
+            </figure>
+            <figure class="reel-item" style="--ar: 2 / 1;">
+              <div class="reel-media">
+                <video src="static/videos/reel_rotate_transfer.mp4" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>Action Transfer</strong> &mdash; Rotate knob (ID) &rarr; cheese (OOD)</figcaption>
+            </figure>
+            <figure class="reel-item" style="--ar: 2 / 1;">
+              <div class="reel-media">
+                <video src="static/videos/reel_obstacle_compare.mp4" autoplay muted loop playsinline controls preload="metadata" data-reel-video></video>
+              </div>
+              <figcaption class="reel-caption"><strong>Obstacle Avoidance</strong> &mdash; Unguided vs. training-free 3D guidance</figcaption>
+            </figure>
+          </div>
+          <button class="hero-reel-arrow hero-reel-prev" type="button" aria-label="Previous highlight" hidden>&#8249;</button>
+          <button class="hero-reel-arrow hero-reel-next" type="button" aria-label="Next highlight">&#8250;</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract" class="band band-alt">
+      <div class="container">
+        <div class="section-head centered abstract-head">
+          <h2 class="section-title">Abstract</h2>
+        </div>
+        <div class="abstract-body">
+          <p>
+            Existing manipulation policies typically learn tightly coupled vision-to-action mappings, entangling task mechanics with visual, linguistic, and embodiment variations. Given finite demonstrations, this induces a narrow manifold where novel scenarios readily fall out of distribution (OOD). This raises a fundamental question: can a representation capture universal manipulation patterns to shape a more inclusive manifold, keeping diverse unseen cases in distribution (ID) with the same training data? We present GraphPoint, a semantic graph representation over Actor, Patient, and Target point clouds conditioned on action types and modifiers. It decouples RGB appearance and object descriptions from policy learning via external localization and tracking, unifying observation and motion prediction in a shared 3D space. As a result, the model naturally focuses on key regions within each object and shifts attention across entities as an atomic interaction unfolds. Extensive simulation and real-world experiments show strong compositional generalization both within and across subtasks, from novel semantic combinations to unseen long-horizon tasks. GraphPoint further enables zero-shot transfer across domains and embodiments, while providing training-free robustness against occlusions, disturbances, and obstacles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="insight" class="band">
+      <div class="container">
+        <div class="section-head centered">
+          <h2 class="section-title">Key Insight</h2>
+          <p class="section-lead">
+            Role-structured 3D graphs focus attention on task-relevant geometry and role transitions, keeping unseen compositions in distribution.
+          </p>
+        </div>
+
+        <div class="insight-stack">
+          <figure class="museum-plate">
+            <video src="static/videos/attention_vis.mp4" autoplay muted loop playsinline controls preload="metadata"></video>
+            <figcaption class="figure-caption">
+              <strong>Attention Across Roles and Key Regions.</strong> Attention concentrates on contact geometry within each object and shifts smoothly from Actor/Patient during grasping to Target during placement.
+            </figcaption>
+          </figure>
+
+          <div class="plate-pair">
+            <figure class="plate-half">
+              <div class="plate-stage">
+                <img src="static/images/manifold_coupled.svg" alt="Vector diagram of a tightly coupled vision-to-action manifold where novel variations lie outside the narrow demonstration manifold">
+              </div>
+              <figcaption class="plate-caption">
+                <strong>Coupled vision-to-action manifold.</strong> Visual, linguistic, and embodiment variations push novel cases out of distribution (OOD).
+              </figcaption>
+            </figure>
+            <figure class="plate-half">
+              <div class="plate-stage">
+                <img src="static/images/manifold_graphpoint.svg" alt="Vector diagram of GraphPoint's inclusive semantic-geometric manifold keeping the exact same unseen scenarios in distribution">
+              </div>
+              <figcaption class="plate-caption">
+                <strong>GraphPoint inclusive manifold.</strong> Shared role-structured 3D patterns keep the same unseen scenarios in distribution (ID).
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="band band-alt">
+      <div class="container">
+        <div class="section-head centered">
+          <h2 class="section-title">Method Overview</h2>
+          <p class="section-lead">
+            GraphPoint decouples visual grounding from geometric control, predicting TCP-relative gripper keypoint trajectories via conditional flow matching.
+          </p>
+        </div>
+
+        <figure class="museum-plate">
+          <a class="framework-stage" href="static/images/framework.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution architecture diagram">
+            <img src="static/images/framework.png" alt="GraphPoint framework diagram showing semantic parsing, localization and tracking, local/global entity graph encoding, flow-matching trajectory prediction, and subtask progress head">
+          </a>
+          <figcaption class="figure-caption">
+            <strong>GraphPoint Architecture.</strong> External parsing and grounding build role-structured 3D point graphs; a shared policy predicts future actor keypoints and subtask progress. On a single RTX 5090 GPU, policy inference reaches 50 Hz, and the full closed-loop system reaches 10 Hz (with SAM 3).
+          </figcaption>
+        </figure>
+
+        <div class="editorial-columns">
+          <article class="editorial-col actor-accent">
+            <h3>Role-Structured Semantic Graph</h3>
+            <p>
+              Each atomic subtask models Actor, Patient, and Target point clouds conditioned on frozen action and modifier embeddings, decoupling RGB and object wording externally.
+            </p>
+          </article>
+          <article class="editorial-col patient-accent">
+            <h3>TCP-Relative Encoding and RPC</h3>
+            <p>
+              Points and trajectories are centered at the current TCP and encoded via alternating local and chain attention (Actor &harr; Patient &harr; Target) with RPC regularization.
+            </p>
+          </article>
+          <article class="editorial-col target-accent">
+            <h3>Flow Point Trajectories and Progress</h3>
+            <p>
+              Conditional flow matching predicts 10-step 6-keypoint actor trajectories aligned to any embodiment URDF, while a progress head triggers multi-step switching.
+            </p>
+          </article>
+        </div>
+
+        <div class="method-mechanisms">
+          <h3 class="method-mechanisms-title">Key Inductive Biases for Semantic Recombination</h3>
+          <div class="plate-pair">
+            <figure class="plate-half">
+              <div class="plate-stage">
+                <img src="static/images/method_rpc.svg" alt="Vector diagram of Role-Aware Point Collapse showing Patient collapse to the mean of 4 nearest points to TCP and Target collapse to the entity centroid">
+              </div>
+              <figcaption class="plate-caption">
+                <strong>Role-Aware Point Collapse (RPC).</strong> Randomly collapsing Patient or Target clouds (<em>p</em> = 0.05) curbs shape shortcuts, lifting CoMani-Mod OOD SR from 44.4% to 80.0%.
+              </figcaption>
+            </figure>
+            <figure class="plate-half">
+              <div class="plate-stage">
+                <img src="static/images/method_mask.svg" alt="Matrix comparison of Role-Chain Mask A-P-T versus Full Connectivity Mask">
+              </div>
+              <figcaption class="plate-caption">
+                <strong>Patient-Mediated Chain Connectivity.</strong> Removing direct Actor&ndash;Target edges routes reasoning through the Patient, gaining +16.1% OOD SR over full attention.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comani" class="band">
+      <div class="container">
+        <div class="section-head centered">
+          <div class="comani-head-lockup">
+            <img class="comani-logo" src="static/images/comani_logo.png" alt="CoMani benchmark logo">
+            <h2 class="section-title">Compositional Manipulation Benchmark</h2>
+          </div>
+          <p class="section-lead">
+            A robosuite benchmark isolating modifier recombination, action transfer, and zero-shot long-horizon composition under matched initial scenes.
+          </p>
+        </div>
+
+        <figure class="museum-plate">
+          <a href="static/images/comani_benchmark.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution CoMani benchmark overview">
+            <img src="static/images/comani_benchmark.png" alt="CoMani benchmark splits: CoMani-Mod, CoMani-Act, and CoMani-Seq">
+          </a>
+          <figcaption class="figure-caption">
+            <strong>Controlled Evaluation Suites.</strong> Paired trials share identical initial scenes and differ only in language, preventing visual shortcuts.
+          </figcaption>
+        </figure>
+
+        <div class="editorial-columns">
+          <article class="editorial-col actor-accent">
+            <h3>CoMani-Mod (18 Tasks: 12 ID / 6 OOD)</h3>
+            <p>
+              Fixes <em>put</em> across 3 objects, 3 targets, and <em>on</em> / <em>right</em>; held-out pairs appear in training with the opposite modifier (SR).
+            </p>
+          </article>
+          <article class="editorial-col patient-accent">
+            <h3>CoMani-Act (10 Tasks: 7 ID / 3 OOD)</h3>
+            <p>
+              Fixes <em>right</em> across <em>put</em>, <em>sweep</em>, and unary <em>rotate</em> (including stove knob &rarr; cream cheese transfer), scored by ACSR.
+            </p>
+          </article>
+          <article class="editorial-col target-accent">
+            <h3>CoMani-Seq (6 Unseen 3-Step Sequences)</h3>
+            <p>
+              Trained only on isolated atomic tasks, testing zero-shot 3-step chaining with 0, 1, or 2 OOD subtasks (SR<sub>2</sub>, SR<sub>3</sub>, PR).
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="band band-alt">
+      <div class="container">
+        <div class="section-head centered">
+          <h2 class="section-title">Capabilities and Rollouts</h2>
+          <p class="section-lead">
+            Simulation and real-world rollouts across eight generalization and robustness capabilities.
+          </p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="GraphPoint capabilities">
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-1" aria-controls="cap-panel-1" aria-selected="true" data-cap-tab>Long-Horizon Composition</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-2" aria-controls="cap-panel-2" aria-selected="false" tabindex="-1" data-cap-tab>Action Generalization</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-3" aria-controls="cap-panel-3" aria-selected="false" tabindex="-1" data-cap-tab>Visual-Language Decoupling</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-4" aria-controls="cap-panel-4" aria-selected="false" tabindex="-1" data-cap-tab>Zero-Shot Sim-to-Real</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-5" aria-controls="cap-panel-5" aria-selected="false" tabindex="-1" data-cap-tab>Embodiment Transfer</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-6" aria-controls="cap-panel-6" aria-selected="false" tabindex="-1" data-cap-tab>Viewpoint Generalization</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-7" aria-controls="cap-panel-7" aria-selected="false" tabindex="-1" data-cap-tab>Execution Robustness</button>
+          <button class="tab-btn" type="button" role="tab" id="cap-tab-8" aria-controls="cap-panel-8" aria-selected="false" tabindex="-1" data-cap-tab>Obstacle Avoidance</button>
+        </div>
+
+        <!-- Tab 1: Long-Horizon Composition -->
+        <div class="tab-panel" id="cap-panel-1" role="tabpanel" aria-labelledby="cap-tab-1" data-cap-panel>
+          <p class="panel-intro">
+            State-relative subtask graphs and progress prediction let a single policy compose skills into novel long-horizon orders zero-shot.
+          </p>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Real-World Ultra-Long-Horizon Zero-Shot Composition</h3>
+            <p class="subblock-note">
+              Trained only on 5&ndash;7 step tasks, a single GraphPoint policy composes unseen 8&ndash;20 step real-world workflows zero-shot via predicted subtask progress.
+            </p>
+            <div class="video-grid cols-3">
+              <div class="media-item">
+                <div class="video-viewport ar-16-9">
+                  <video src="static/videos/long_mix_weigh_dry.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Cross-Task Chaining</span>
+                    <span class="tag tag-gp">12 Steps</span>
+                  </div>
+                  <p class="media-desc">Chains pouring, shaking, weighing, drawer opening, placement, and closing in one rollout.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-16-9">
+                  <video src="static/videos/long_sort.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Weigh, Sort &amp; Stack</span>
+                    <span class="tag tag-gp">20 Steps</span>
+                  </div>
+                  <p class="media-desc">Weighs five blocks sequentially on the scale, discarding two into the bin and stacking three.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-16-9">
+                  <video src="static/videos/long_reloc.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Cyclic Cube Relocation</span>
+                    <span class="tag tag-gp">8 Steps</span>
+                  </div>
+                  <p class="media-desc">Relocates three colored blocks across four tabletop slots via four zero-shot lift&ndash;place cycles.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Real-World Zero-Shot Sequence Reordering</h3>
+            <p class="subblock-note">
+              Under third-party testing, GraphPoint achieves a 100% success rate across all three reordered tasks (10/10 trials per task).
+            </p>
+            <div class="pair-stack">
+              <div class="pair-group">
+                <div class="pair-header">
+                  <h4>Pair 1: 5-Step Weighing &amp; Pouring</h4>
+                </div>
+                <div class="pair-grid">
+                  <div class="pair-cell">
+                    <div class="video-viewport ar-16-9">
+                      <video src="static/videos/real_5step_orig.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                    </div>
+                    <div class="pair-cell-meta">
+                      <div class="media-label">
+                        <span>Original Order</span>
+                        <span class="tag tag-id">Trained Order</span>
+                      </div>
+                      <div class="mono-seq">lift &rarr; pour &rarr; place &rarr; lift &rarr; place</div>
+                    </div>
+                  </div>
+                  <div class="pair-cell">
+                    <div class="video-viewport ar-16-9">
+                      <video src="static/videos/real_5step_swap.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                    </div>
+                    <div class="pair-cell-meta">
+                      <div class="media-label">
+                        <span>Reordered Sequence</span>
+                        <span class="tag tag-gp">Zero-Shot Reordered</span>
+                      </div>
+                      <div class="mono-seq">lift &rarr; <span class="swap-focus">place &rarr; lift &rarr; pour</span> &rarr; place</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pair-group">
+                <div class="pair-header">
+                  <h4>Pair 2: 6-Step Pouring &amp; Shaking</h4>
+                </div>
+                <div class="pair-grid">
+                  <div class="pair-cell">
+                    <div class="video-viewport ar-16-9">
+                      <video src="static/videos/real_6step_orig.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                    </div>
+                    <div class="pair-cell-meta">
+                      <div class="media-label">
+                        <span>Original Order</span>
+                        <span class="tag tag-id">Trained Order</span>
+                      </div>
+                      <div class="mono-seq">lift &rarr; pour &rarr; place &rarr; lift &rarr; shake &rarr; pour</div>
+                    </div>
+                  </div>
+                  <div class="pair-cell">
+                    <div class="video-viewport ar-16-9">
+                      <video src="static/videos/real_6step_swap.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                    </div>
+                    <div class="pair-cell-meta">
+                      <div class="media-label">
+                        <span>Reordered Sequence</span>
+                        <span class="tag tag-gp">Zero-Shot Reordered</span>
+                      </div>
+                      <div class="mono-seq">lift &rarr; <span class="swap-focus">shake &rarr; pour &rarr; place &rarr; lift</span> &rarr; pour</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pair-group">
+                <div class="pair-header">
+                  <h4>Pair 3: 7-Step Beaker Placement &amp; Drawer Storage</h4>
+                </div>
+                <div class="pair-grid">
+                  <div class="pair-cell">
+                    <div class="video-viewport ar-16-9">
+                      <video src="static/videos/real_7step_orig.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                    </div>
+                    <div class="pair-cell-meta">
+                      <div class="media-label">
+                        <span>Original Order</span>
+                        <span class="tag tag-id">Trained Order</span>
+                      </div>
+                      <div class="mono-seq">lift &rarr; place &rarr; grasp &rarr; pull &rarr; lift &rarr; place &rarr; push</div>
+                    </div>
+                  </div>
+                  <div class="pair-cell">
+                    <div class="video-viewport ar-16-9">
+                      <video src="static/videos/real_7step_swap.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                    </div>
+                    <div class="pair-cell-meta">
+                      <div class="media-label">
+                        <span>Reordered Sequence</span>
+                        <span class="tag tag-gp">Zero-Shot Reordered</span>
+                      </div>
+                      <div class="mono-seq"><span class="swap-focus">grasp &rarr; pull</span> &rarr; lift &rarr; place &rarr; lift &rarr; place &rarr; push</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">CoMani-Seq Zero-Shot 3-Step Simulation Comparison</h3>
+            <p class="subblock-note">
+              Across all three OOD difficulty levels, GraphPoint self-switches via predicted progress (SS), while baselines stall after step 1 even with oracle switching (ES).
+            </p>
+
+            <div class="sub-tab-bar" role="tablist" aria-label="CoMani-Seq difficulty levels">
+              <button class="tab-btn" type="button" role="tab" id="seq-tab-1" aria-controls="seq-panel-1" aria-selected="true" data-seq-tab>3 ID + 0 OOD</button>
+              <button class="tab-btn" type="button" role="tab" id="seq-tab-2" aria-controls="seq-panel-2" aria-selected="false" tabindex="-1" data-seq-tab>2 ID + 1 OOD</button>
+              <button class="tab-btn" type="button" role="tab" id="seq-tab-3" aria-controls="seq-panel-3" aria-selected="false" tabindex="-1" data-seq-tab>1 ID + 2 OOD</button>
+            </div>
+
+            <!-- Seq Level 1: 3 ID + 0 OOD -->
+            <div class="tab-panel" id="seq-panel-1" role="tabpanel" aria-labelledby="seq-tab-1">
+              <div class="mono-instruction">Wine bottle on stove &rarr; cream cheese right of plate &rarr; bowl on wooden cabinet</div>
+              <div class="video-grid cols-3">
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_graphpoint.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>GraphPoint (SS)</span>
+                      <span class="tag tag-gp">3/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_pi05.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>&pi;<sub>0.5</sub> (ES)</span>
+                      <span class="tag tag-neutral">1/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_cbf.mp4" autoplay muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>CbF (ES)</span>
+                      <span class="tag tag-neutral">1/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Seq Level 2: 2 ID + 1 OOD -->
+            <div class="tab-panel" id="seq-panel-2" role="tabpanel" aria-labelledby="seq-tab-2" hidden>
+              <div class="mono-instruction">Wine bottle right of stove &rarr; <span class="swap-focus">bowl on plate (OOD)</span> &rarr; cream cheese on wooden cabinet</div>
+              <div class="video-grid cols-3">
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_21_graphpoint.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>GraphPoint (SS)</span>
+                      <span class="tag tag-gp">3/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_21_pi05.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>&pi;<sub>0.5</sub> (ES)</span>
+                      <span class="tag tag-neutral">1/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_21_cbf.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>CbF (ES)</span>
+                      <span class="tag tag-neutral">1/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Seq Level 3: 1 ID + 2 OOD -->
+            <div class="tab-panel" id="seq-panel-3" role="tabpanel" aria-labelledby="seq-tab-3" hidden>
+              <div class="mono-instruction">Cream cheese right of plate &rarr; <span class="swap-focus">bowl right of stove (OOD)</span> &rarr; <span class="swap-focus">wine bottle on cabinet (OOD)</span></div>
+              <div class="video-grid cols-3">
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_12_graphpoint.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>GraphPoint (SS)</span>
+                      <span class="tag tag-gp">3/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_12_pi05.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>&pi;<sub>0.5</sub> (ES)</span>
+                      <span class="tag tag-neutral">1/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="media-item">
+                  <div class="video-viewport ar-1-1">
+                    <video src="static/videos/seq_12_cbf.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="media-meta">
+                    <div class="media-label">
+                      <span>CbF (ES)</span>
+                      <span class="tag tag-neutral">1/3 Done</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Action Generalization -->
+        <div class="tab-panel" id="cap-panel-2" role="tabpanel" aria-labelledby="cap-tab-2" data-cap-panel hidden>
+          <p class="panel-intro">
+            Matched-scene comparisons showing GraphPoint follows modifier and action changes where &pi;<sub>0.5</sub> falls back on visual shortcuts.
+          </p>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Modifier Generalization (CoMani-Mod): GraphPoint vs. &pi;<sub>0.5</sub></h3>
+            <div class="video-grid cols-4">
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/cmp_mod_gp_right_id.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>GraphPoint: Right</span>
+                    <span class="tag tag-id">ID</span>
+                  </div>
+                  <p class="media-desc">Cheese right of stove.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/cmp_mod_pi_right_id.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>&pi;<sub>0.5</sub>: Right</span>
+                    <span class="tag tag-id">ID</span>
+                  </div>
+                  <p class="media-desc">Cheese right of stove.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/cmp_mod_gp_on_ood.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>GraphPoint: On</span>
+                    <span class="tag tag-gp">OOD Pass</span>
+                  </div>
+                  <p class="media-desc">Places on stove.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/cmp_mod_pi_on_ood.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>&pi;<sub>0.5</sub>: On</span>
+                    <span class="tag tag-fail">OOD Fail</span>
+                  </div>
+                  <p class="media-desc">Falls back to shortcut.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Action Transfer to Unseen Entity (CoMani-Act, ACSR): Rotate</h3>
+            <div class="video-grid cols-4">
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/act_rotate_id.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>GraphPoint: Knob</span>
+                    <span class="tag tag-id">ID</span>
+                  </div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/cmp_act_pi_knob_id.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>&pi;<sub>0.5</sub>: Knob</span>
+                    <span class="tag tag-id">ID</span>
+                  </div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/act_rotate_ood.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>GraphPoint: Cheese</span>
+                    <span class="tag tag-gp">76.7%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/cmp_act_pi_cheese_ood.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>&pi;<sub>0.5</sub>: Cheese</span>
+                    <span class="tag tag-fail">0.0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Action Consistency (Put vs. Sweep) &amp; Bowl Modifier Control</h3>
+            <div class="video-grid cols-4">
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/act_put_plate_id.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Put right of plate</span>
+                    <span class="tag tag-id">ID Lift</span>
+                  </div>
+                  <p class="media-desc">Lifts bowl.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/act_sweep_plate_ood.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Sweep right of plate</span>
+                    <span class="tag tag-gp">OOD Push</span>
+                  </div>
+                  <p class="media-desc">Pushes (90.0% ACSR).</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/mod_on_id.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Bowl on stove</span>
+                    <span class="tag tag-id">ID</span>
+                  </div>
+                  <p class="media-desc">Seen modifier.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/mod_right_ood.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Bowl right of stove</span>
+                    <span class="tag tag-gp">OOD</span>
+                  </div>
+                  <p class="media-desc">Held-out modifier.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Visual-Language Decoupling -->
+        <div class="tab-panel" id="cap-panel-3" role="tabpanel" aria-labelledby="cap-tab-3" data-cap-panel hidden>
+          <p class="panel-intro">
+            External segmentation and grounding strip RGB textures and object wording from policy inputs.
+          </p>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Real-World RGB Appearance Decoupling (Zero Retraining)</h3>
+            <div class="video-grid cols-2">
+              <div class="media-item">
+                <div class="video-viewport ar-16-9">
+                  <video src="static/videos/real_7step_orig.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Training Object (Transparent Beaker)</span>
+                    <span class="tag tag-id">Original</span>
+                  </div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-16-9">
+                  <video src="static/videos/decouple_rgb_swap.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Swapped Appearance (Red Cube)</span>
+                    <span class="tag tag-gp">Zero-Shot RGB Swap</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Object Description Decoupling Under Phrase Perturbations</h3>
+            <div class="split-feature">
+              <div class="split-media">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/decouple_desc_rollout.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+              </div>
+              <div class="split-notes">
+                <div class="media-label">
+                  <span>Invariance to Rephrased Entity Descriptions</span>
+                  <span class="tag tag-gp">Factorized Language</span>
+                </div>
+                <p class="media-desc">
+                  Object phrases stay in the external locator; the policy only receives role, action, and modifier embeddings:
+                </p>
+                <div class="rewrite-grid">
+                  <div class="rewrite-card">
+                    <strong>Add adjectives</strong>
+                    <code>bowl &rarr; gray bowl</code><br>
+                    <code>plate &rarr; round plate</code>
+                  </div>
+                  <div class="rewrite-card">
+                    <strong>Remove adjectives</strong>
+                    <code>wine bottle &rarr; bottle</code><br>
+                    <code>wooden cabinet &rarr; cabinet</code>
+                  </div>
+                  <div class="rewrite-card">
+                    <strong>Coreferential swap</strong>
+                    <code>cream cheese &rarr; blue box</code><br>
+                    <code>stove &rarr; burner block</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Zero-Shot Sim-to-Real -->
+        <div class="tab-panel" id="cap-panel-4" role="tabpanel" aria-labelledby="cap-tab-4" data-cap-panel hidden>
+          <p class="panel-intro">
+            Policies trained solely on SAPIEN simulation (RTXPT) transfer zero-shot to the physical Franka robot without real-world fine-tuning.
+          </p>
+
+          <div class="pair-stack">
+            <div class="pair-group">
+              <div class="pair-header">
+                <h4>Pair 1: 5-Step Weighing &amp; Pouring</h4>
+              </div>
+              <div class="pair-grid">
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/s2r_weigh.mp4?v=1215" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>SAPIEN Simulation (RTXPT)</span>
+                      <span class="tag tag-id">Sim Training</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/real_5step_orig.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>Real-World Deployment</span>
+                      <span class="tag tag-gp">Zero-Shot Real</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pair-group">
+              <div class="pair-header">
+                <h4>Pair 2: 6-Step Pouring &amp; Shaking</h4>
+              </div>
+              <div class="pair-grid">
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/s2r_mix.mp4?v=1215" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>SAPIEN Simulation (RTXPT)</span>
+                      <span class="tag tag-id">Sim Training</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/real_6step_orig.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>Real-World Deployment</span>
+                      <span class="tag tag-gp">Zero-Shot Real</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pair-group">
+              <div class="pair-header">
+                <h4>Pair 3: 7-Step Beaker Placement &amp; Drawer Storage</h4>
+              </div>
+              <div class="pair-grid">
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/s2r_drawer.mp4?v=1215" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>SAPIEN Simulation (RTXPT)</span>
+                      <span class="tag tag-id">Sim Training</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/real_7step_orig.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>Real-World Deployment</span>
+                      <span class="tag tag-gp">Zero-Shot Real</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Embodiment Transfer -->
+        <div class="tab-panel" id="cap-panel-5" role="tabpanel" aria-labelledby="cap-tab-5" data-cap-panel hidden>
+          <p class="panel-intro">
+            Six unified keypoints (root, two base anchors, two fingertips, TCP) align robot grippers and human hands in one action space.
+          </p>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Unified 6-Keypoint Abstraction Across Robots and Human Hand</h3>
+            <div class="video-grid cols-4">
+              <div class="keypoint-card">
+                <div class="gripper-stage">
+                  <img src="static/images/gripper_franka.png" alt="Franka Panda gripper six-keypoint definition">
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Franka Panda</span>
+                    <span class="tag tag-id">Trained</span>
+                  </div>
+                </div>
+              </div>
+              <div class="keypoint-card">
+                <div class="gripper-stage">
+                  <img src="static/images/gripper_sawyer.png" alt="Sawyer electric gripper six-keypoint definition">
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Sawyer</span>
+                    <span class="tag tag-gp">Zero-Shot</span>
+                  </div>
+                </div>
+              </div>
+              <div class="keypoint-card">
+                <div class="gripper-stage">
+                  <img src="static/images/gripper_ur5e.png" alt="UR5e Robotiq 2F-85 gripper six-keypoint definition">
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>UR5e (Robotiq)</span>
+                    <span class="tag tag-gp">Zero-Shot</span>
+                  </div>
+                </div>
+              </div>
+              <div class="keypoint-card">
+                <div class="gripper-stage">
+                  <img src="static/images/gripper_human.png" alt="Human hand six-keypoint definition matching robot grippers">
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Human Hand</span>
+                    <span class="tag tag-gp">One-Shot</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Zero-Shot Cross-Embodiment Simulation Rollouts</h3>
+            <div class="video-grid cols-3">
+              <div class="media-item">
+                <div class="video-viewport ar-2-1">
+                  <video src="static/videos/emb_franka.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Franka Panda</span>
+                    <span class="tag tag-id">Trained</span>
+                  </div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-2-1">
+                  <video src="static/videos/emb_sawyer.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Sawyer</span>
+                    <span class="tag tag-gp">Zero-Shot</span>
+                  </div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-2-1">
+                  <video src="static/videos/emb_ur5e.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>UR5e (Robotiq)</span>
+                    <span class="tag tag-gp">Zero-Shot</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">One-Shot Human RGB-D Demonstration Transfer</h3>
+            <figure class="museum-plate">
+              <a href="static/images/human_transfer_pipeline.png?v=12" target="_blank" rel="noopener noreferrer" title="Open full-resolution human demonstration alignment pipeline">
+                <img src="static/images/human_transfer_pipeline.png?v=12" alt="Pipeline for one-shot human RGB-D demonstration alignment using SLAM motion compensation, multiscale DTW, and reference-prior, causal-bracketed aperture onset intent detection">
+              </a>
+              <figcaption class="figure-caption">
+                <strong>One-Shot Human-to-GraphPoint Pipeline.</strong> SLAM-compensated 3D tracks are aligned to one robot reference via multiscale DTW and parameter-free, causal-bracketed intent detection, without VLM labeling.
+              </figcaption>
+            </figure>
+
+            <div class="video-grid cols-3 human-videos-stack">
+              <div class="media-item">
+                <div class="video-viewport ar-human">
+                  <video src="static/videos/human_ego.mp4?v=13" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Human Egocentric RGB-D Demonstration</span>
+                    <span class="tag tag-gp">Ego View</span>
+                  </div>
+                  <p class="media-desc">SLAM maps moving egocentric frames into a stable world frame.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-human">
+                  <video src="static/videos/human_exo.mp4?v=13" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Human Exocentric RGB-D Demonstration</span>
+                    <span class="tag tag-gp">Exo View</span>
+                  </div>
+                  <p class="media-desc">Extracts identical Actor&ndash;Patient&ndash;Target graphs from third-person video.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-human">
+                  <video src="static/videos/human_robot_ref.mp4?v=14" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Robot Ego/Exo Reference Trajectory</span>
+                    <span class="tag tag-neutral">Reference</span>
+                  </div>
+                  <p class="media-desc">Single robot reference defining the subtask structure for alignment.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 6: Viewpoint Generalization -->
+        <div class="tab-panel" id="cap-panel-6" role="tabpanel" aria-labelledby="cap-tab-6" data-cap-panel hidden>
+          <p class="panel-intro">
+            Trained solely from a single primary camera view, GraphPoint&rsquo;s workspace-frame 3D representation transfers zero-shot to drastically shifted camera viewpoints and fuses an added overhead view under severe occlusion without retraining.
+          </p>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Zero-Shot Novel Camera Viewpoint</h3>
+            <p class="subblock-note">
+              Trained solely on a single primary camera view, the same policy transfers zero-shot to a drastically shifted unseen viewpoint.
+            </p>
+            <div class="pair-group">
+              <div class="pair-header">
+                <h4>6-Step Pouring &amp; Shaking: Primary View &rarr; Novel Viewpoint</h4>
+              </div>
+              <div class="pair-grid">
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/view_mix_zed1.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>Primary Camera View</span>
+                      <span class="tag tag-id">Trained View</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/view_mix_zed2.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>Novel Camera View</span>
+                      <span class="tag tag-gp">Zero-Shot View</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subblock">
+            <h3 class="subblock-title">Zero-Shot Overhead View Fusion Under Occlusion</h3>
+            <p class="subblock-note">
+              Trained only on the primary front camera, the same policy accepts an added calibrated overhead camera at test time&mdash;fusing its 3D point cloud zero-shot to recover fully occluded objects without retraining.
+            </p>
+            <div class="stack-videos">
+              <div class="media-item">
+                <div class="video-viewport ar-wide">
+                  <video src="static/videos/occ_single_beaker.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Single-View Partial Occlusion (Transparent Beaker)</span>
+                    <span class="tag tag-neutral">Primary View Only</span>
+                  </div>
+                  <p class="media-desc">Primary-view policy completes grasping and drawer storage under partial single-camera occlusion.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-wide">
+                  <video src="static/videos/occ_dual_beaker.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Zero-Shot Added Overhead View: Full Front Occlusion (Beaker)</span>
+                    <span class="tag tag-gp">+Overhead Zero-Shot</span>
+                  </div>
+                  <p class="media-desc">Policy trained only on the primary view fuses an added overhead camera zero-shot to recover the blocked beaker.</p>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="video-viewport ar-wide">
+                  <video src="static/videos/occ_dual_scale.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+                <div class="media-meta">
+                  <div class="media-label">
+                    <span>Zero-Shot Added Overhead View: Full Front Occlusion (Scale)</span>
+                    <span class="tag tag-gp">+Overhead Zero-Shot</span>
+                  </div>
+                  <p class="media-desc">Test-time overhead camera fusion restores the fully occluded scale for accurate pouring and placement without retraining.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 7: Execution Robustness -->
+        <div class="tab-panel" id="cap-panel-7" role="tabpanel" aria-labelledby="cap-tab-7" data-cap-panel hidden>
+          <p class="panel-intro">
+            Closed-loop 3D trajectory generation recovers from grasp or placement errors, while depth-backed tracking resists severe lighting shifts.
+          </p>
+
+          <div class="stack-videos">
+            <div class="pair-group">
+              <div class="pair-header">
+                <h4>Real-World Severe Lighting Disturbance</h4>
+              </div>
+              <div class="pair-grid">
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/disturb_lighting.mp4?v=2" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>High-Exposure / Bright Lighting</span>
+                      <span class="tag tag-gp">Illumination Invariant</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pair-cell">
+                  <div class="video-viewport ar-16-9">
+                    <video src="static/videos/disturb_lighting_dark.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                  </div>
+                  <div class="pair-cell-meta">
+                    <div class="media-label">
+                      <span>Low-Light / Dim Illumination</span>
+                      <span class="tag tag-gp">Illumination Invariant</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="split-feature">
+              <div class="split-media">
+                <div class="video-viewport ar-1-1">
+                  <video src="static/videos/seq_graphpoint.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+                </div>
+              </div>
+              <div class="split-notes">
+                <div class="media-label">
+                  <span>Closed-Loop Grasp Retry &amp; Placement Adjustment</span>
+                  <span class="tag tag-gp">Self-Correction</span>
+                </div>
+                <p class="media-desc">
+                  Progress tracks 3D Patient&ndash;Target geometry, enabling automatic recovery:
+                </p>
+                <ul class="correction-list">
+                  <li><strong>Placement adjustment:</strong> re-centers the wine bottle on the stove before advancing.</li>
+                  <li><strong>Cheese grasp retry:</strong> re-approaches after an initial missed grasp.</li>
+                  <li><strong>Bowl grasp retry:</strong> corrects gripper alignment before final placement.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 8: Obstacle Avoidance -->
+        <div class="tab-panel" id="cap-panel-8" role="tabpanel" aria-labelledby="cap-tab-8" data-cap-panel hidden>
+          <p class="panel-intro">
+            Explicit 3D flow trajectories support training-free obstacle avoidance via inference-time guidance.
+          </p>
+
+          <div class="video-grid cols-2">
+            <div class="media-item">
+              <div class="video-viewport ar-2-1">
+                <video src="static/videos/obstacle_avoid_1.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+              </div>
+              <div class="media-meta">
+                <div class="media-label">
+                  <span>Without Obstacle Avoidance (Baseline)</span>
+                  <span class="tag tag-fail">Collision</span>
+                </div>
+                <p class="media-desc">Unguided trajectory collides with the central obstacle block.</p>
+              </div>
+            </div>
+            <div class="media-item">
+              <div class="video-viewport ar-2-1">
+                <video src="static/videos/obstacle_avoid_2.mp4" muted loop playsinline controls preload="metadata" data-autoplay="true"></video>
+              </div>
+              <div class="media-meta">
+                <div class="media-label">
+                  <span>With Training-Free Avoidance</span>
+                  <span class="tag tag-gp">Collision-Free</span>
+                </div>
+                <p class="media-desc">Obstacle points (black) and gripper clearance (green) steer smoothly past the block without retraining.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="band">
+      <div class="container">
+        <div class="section-head centered">
+          <h2 class="section-title">Quantitative Results on CoMani</h2>
+          <p class="section-lead">
+            <strong>Note:</strong> All quantitative results below are from an earlier version of GraphPoint (corresponding to arXiv v2).
+          </p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="CoMani benchmark tables">
+          <button class="tab-btn" type="button" role="tab" id="res-tab-1" aria-controls="res-panel-1" aria-selected="true" data-res-tab>CoMani-Mod</button>
+          <button class="tab-btn" type="button" role="tab" id="res-tab-2" aria-controls="res-panel-2" aria-selected="false" tabindex="-1" data-res-tab>CoMani-Act</button>
+          <button class="tab-btn" type="button" role="tab" id="res-tab-3" aria-controls="res-panel-3" aria-selected="false" tabindex="-1" data-res-tab>CoMani-Seq</button>
+          <button class="tab-btn" type="button" role="tab" id="res-tab-4" aria-controls="res-panel-4" aria-selected="false" tabindex="-1" data-res-tab>Desc. Perturb.</button>
+          <button class="tab-btn" type="button" role="tab" id="res-tab-5" aria-controls="res-panel-5" aria-selected="false" tabindex="-1" data-res-tab>Ablations</button>
+        </div>
+
+        <!-- Table 1: CoMani-Mod -->
+        <div class="tab-panel" id="res-panel-1" role="tabpanel" aria-labelledby="res-tab-1" data-res-panel>
+          <figure class="museum-plate table-plate">
+            <a class="table-img-stage" href="static/images/table_comani_mod.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Table II">
+              <img src="static/images/table_comani_mod.png" alt="Table II: CoMani-Mod per-task and mean success rates comparing GraphPoint with baselines">
+            </a>
+            <figcaption class="figure-caption">
+              <strong>Summary.</strong> 96.4% ID and 80.0% OOD mean SR across 18 tasks, staying above 60% on every held-out pair.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Table 2: CoMani-Act -->
+        <div class="tab-panel" id="res-panel-2" role="tabpanel" aria-labelledby="res-tab-2" data-res-panel hidden>
+          <figure class="museum-plate table-plate">
+            <a class="table-img-stage" href="static/images/table_comani_act.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Table III">
+              <img src="static/images/table_comani_act.png" alt="Table III: CoMani-Act action-consistent success rates across put, sweep, and rotate">
+            </a>
+            <figcaption class="figure-caption">
+              <strong>Summary.</strong> Highest OOD ACSR (68.9%) and the only method transferring rotation to cream cheese (76.7% vs. 0.0%).
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Table 3: CoMani-Seq -->
+        <div class="tab-panel" id="res-panel-3" role="tabpanel" aria-labelledby="res-tab-3" data-res-panel hidden>
+          <figure class="museum-plate table-plate">
+            <a class="table-img-stage" href="static/images/table_comani_seq.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Table IV">
+              <img src="static/images/table_comani_seq.png" alt="Table IV: CoMani-Seq multi-step SR2, SR3, and Progress Rate under ES and SS protocols">
+            </a>
+            <figcaption class="figure-caption">
+              <strong>Summary.</strong> All baselines score 0.0% SR<sub>2</sub>/SR<sub>3</sub>; GraphPoint reaches 82.5%/50.8% (ES) and 86.7%/38.3% (SS).
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Table 4: Description Perturbation -->
+        <div class="tab-panel" id="res-panel-4" role="tabpanel" aria-labelledby="res-tab-4" data-res-panel hidden>
+          <figure class="museum-plate table-plate">
+            <a class="table-img-stage" href="static/images/table_desc_decoupling.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Table VI">
+              <img src="static/images/table_desc_decoupling.png" alt="Table VI: CoMani-Mod modifier-perturbation success rate comparing GraphPoint and raw language conditioning across Patient, Target, and Both phrase rewrites">
+            </a>
+            <figcaption class="figure-caption">
+              <strong>Summary.</strong> Retains 93.9% ID and 76.1% OOD SR under dual phrase rewrites, while raw language drops to 52.2% OOD.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Table 5: Ablations -->
+        <div class="tab-panel" id="res-panel-5" role="tabpanel" aria-labelledby="res-tab-5" data-res-panel hidden>
+          <figure class="museum-plate table-plate">
+            <a class="table-img-stage" href="static/images/table_ablations.png" target="_blank" rel="noopener noreferrer" title="Open full-resolution Table V">
+              <img src="static/images/table_ablations.png" alt="Table V: CoMani-Mod ablation study across RPC, chain connectivity, role separation, language conditioning, coordinate frame, and action output">
+            </a>
+            <figcaption class="figure-caption">
+              <strong>Summary.</strong> Confirms the OOD gains of TCP-relative coordinates, role separation, chain attention, RPC, and instruction conditioning.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="limitations" class="band band-alt">
+      <div class="container">
+        <div class="section-head centered">
+          <h2 class="section-title">Limitations</h2>
+        </div>
+
+        <div class="subblock">
+          <h3 class="subblock-title">1. Front-End Perception &amp; Tracking Drift</h3>
+          <p class="subblock-note">
+            Upstream parsing, grounding, and mask-tracking errors propagate directly to control&mdash;under dark-on-black contact, masks can bleed onto the gripper/arm, and extreme single-view occlusion can drop entity points.
+          </p>
+          <div class="lim-card">
+            <div class="lim-strip-stack">
+              <div class="lim-strip">
+                <img src="static/images/lim_track_ok.png" alt="Overhead three-frame strip showing a clean blue segmentation mask locked onto the manipulated dark cup">
+                <div class="pair-cell-meta">
+                  <div class="media-label">
+                    <span>Nominal Object Tracking (Overhead View)</span>
+                    <span class="tag tag-id">Clean Mask</span>
+                  </div>
+                </div>
+              </div>
+              <div class="lim-strip">
+                <img src="static/images/lim_track_drift.png" alt="Overhead three-frame strip showing the segmentation mask bleeding onto the black gripper fingers and robot arm under contact">
+                <div class="pair-cell-meta">
+                  <div class="media-label">
+                    <span>Tracker Drift Under Contact (Overhead View)</span>
+                    <span class="tag tag-fail">Mask Leaked to Arm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subblock">
+          <h3 class="subblock-title">2. Depth Penetration on Transparent Objects</h3>
+          <p class="subblock-note">
+            Commodity RGB-D cameras suffer depth pass-through on transparent glassware, injecting outliers into 3D point clouds&mdash;below, 2D tracking holds while up to 75% (24/32) of beaker points penetrate behind the gripper.
+          </p>
+          <div class="lim-card pour-viewer-card" id="pour-viewer">
+            <div class="pour-toolbar">
+              <div class="pour-legend">
+                <span class="pour-pill"><span class="pour-swatch" style="background:#94a3b8"></span>Actor</span>
+                <span class="pour-pill"><span class="pour-swatch" style="background:#3c82ff"></span>Patient (Glass)</span>
+                <span class="pour-pill"><span class="pour-swatch" style="background:#ffbe28"></span>Target</span>
+                <span class="pour-pill"><span class="pour-swatch-ring"></span>Ref. Sphere</span>
+                <span id="pour-pen-stat" class="tag tag-fail">24 / 32 penetrated</span>
+              </div>
+              <div class="pour-controls">
+                <span class="pour-hint">Drag to orbit</span>
+                <button id="pour-zoom-in" class="pour-ctrl-btn" type="button" aria-label="Zoom in">+</button>
+                <button id="pour-zoom-out" class="pour-ctrl-btn" type="button" aria-label="Zoom out">&minus;</button>
+                <button id="pour-reset" class="pour-ctrl-btn" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="pour-stage-grid">
+              <div class="pour-pane pour-3d-pane">
+                <span class="pour-pane-badge">Original 3D Point Cloud</span>
+                <canvas id="pour-3d-canvas" aria-label="Interactive 3D point cloud showing depth penetration on the transparent glass beaker"></canvas>
+              </div>
+              <div class="pour-pane pour-rgb-pane is-penetrated" id="pour-rgb-pane">
+                <video id="pour-rgb-video" muted playsinline loop preload="auto"></video>
+                <span class="pour-pane-badge pour-pane-badge-bottom">ZED 1 &middot; RGB Overlay</span>
+              </div>
+            </div>
+
+            <div class="pour-playback">
+              <button id="pour-play" class="pour-play-btn" type="button">Play</button>
+              <input id="pour-frame" class="pour-slider" type="range" min="0" max="69" value="40" aria-label="Pour stage frame">
+              <span id="pour-time" class="pour-time">Frame 41 / 70 &middot; 8.0 s</span>
+            </div>
+
+            <div class="pair-cell-meta">
+              <div class="media-label">
+                <span>Interactive 3D Point Cloud &amp; Synchronized RGB (Pour Stage)</span>
+                <span class="tag tag-fail">Depth Penetration</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bibtex" class="band">
+      <div class="container">
+        <div class="section-head centered">
+          <h2 class="section-title">BibTeX</h2>
+          <p class="section-lead">
+            <strong>Note:</strong> This BibTeX entry corresponds to an earlier version of GraphPoint (arXiv v2).
+          </p>
+        </div>
+        <div class="bibtex-box">
+          <div class="bibtex-header">
+            <span>Citation</span>
+            <button type="button" class="btn" id="copy-bibtex">Copy BibTeX</button>
+          </div>
+          <pre class="bibtex-pre" id="bibtex-code">@article{luo2026graphpoint,
+  title   = {GraphPoint: A Generalizable Representation for Robot Manipulation},
+  author  = {Luo, Kang and Wang, Hesheng},
+  journal = {arXiv preprint arXiv:2609.18358},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>GraphPoint &mdash; IRMV Lab, Shanghai Jiao Tong University</span>
+    </div>
+  </footer>
+
+  <script src="static/js/pour_cloud_data.js?v=2"></script>
+  <script src="static/js/main.js?v=6"></script>
+</body>
+</html>
