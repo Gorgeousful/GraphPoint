@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css?v=8">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='16'%20fill='%23ffffff'/%3E%3Ccircle%20cx='15'%20cy='32'%20r='7'%20fill='%23e53935'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='7'%20fill='%230071e3'/%3E%3Ccircle%20cx='49'%20cy='32'%20r='7'%20fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/css/style.css?v=9">
 </head>
 <body>
   <!-- Sticky Top Navigation -->
@@ -150,6 +151,29 @@
           </div>
           <button class="hero-reel-arrow hero-reel-prev" type="button" aria-label="Previous highlight" hidden>&#8249;</button>
           <button class="hero-reel-arrow hero-reel-next" type="button" aria-label="Next highlight">&#8250;</button>
+        </div>
+
+        <div class="hero-metrics" aria-label="Key system and performance highlights">
+          <div class="hero-metric">
+            <div class="hero-metric-value">~150 M</div>
+            <div class="hero-metric-label">Policy Parameters</div>
+            <div class="hero-metric-sub">~1 GB VRAM &middot; ~4 h train (30k steps)</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-value">50 Hz</div>
+            <div class="hero-metric-label">Policy Inference</div>
+            <div class="hero-metric-sub">10 Hz closed-loop w/ SAM 3 (1&times; RTX 5090)</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-value">100% SR</div>
+            <div class="hero-metric-label">Subtask Combination</div>
+            <div class="hero-metric-sub">10/10 across 3 real tasks (third-party test)</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-value">0-Shot</div>
+            <div class="hero-metric-label">Generalization</div>
+            <div class="hero-metric-sub">Sim-to-real, novel views, cross-embodiment, etc.</div>
+          </div>
         </div>
       </div>
     </section>
